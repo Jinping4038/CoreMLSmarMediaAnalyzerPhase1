@@ -2,9 +2,10 @@
 //  ImageFormatConverter.swift
 //  CoreMLSmarMediaAnalyzer
 //
-//  Created by Sharapov on 10/29/25.
+//  Created by JIN on 10/29/25.
 //
 
+//This file’s main purpose is to take any kind of image file (HEIC, WebP, TIFF, BMP, etc.) and convert it into a standard UIImage that your app — and especially your Core ML model — can use safely.
 
 import Foundation
 import UIKit

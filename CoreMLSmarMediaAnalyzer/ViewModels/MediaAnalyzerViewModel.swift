@@ -2,9 +2,13 @@
 //  MediaAnalyzerViewModel.swift
 //  CoreMLSmarMediaAnalyzer
 //
-//  Created by Sharapov on 10/29/25.
+//  Created by JIN on 10/29/25.
 //
 
+/*
+ MediaAnalyzerViewModel is the brain of your app —
+ it loads and manages Core ML models, runs asynchronous image and text analysis, handles task cancellation, and updates the UI reactively.
+ */
 
 import Foundation
 import UIKit

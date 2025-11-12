@@ -1,54 +1,54 @@
-//
-//  TextSentimentView.swift
-//  CoreMLSmarMediaAnalyzer
-//
-//  Created by Sharapov on 10/29/25.
-//
 
+/*
+ This file builds the SwiftUI interface for text sentiment analysis.
+ It lets users type or choose example sentences, runs Core ML sentiment analysis asynchronously through the MediaAnalyzerViewModel, and displays the sentiment result with emoji, confidence, and color-coded feedback.
+ */
 
 import SwiftUI
-
 import SentimentClassifierKit
-
 
 struct TextSentimentView: View {
     @StateObject private var viewModel = MediaAnalyzerViewModel()
     @State private var inputText: String = ""
     @FocusState private var isTextFieldFocused: Bool
     
-    // Sample texts for quick testing
     private let sampleTexts = [
-        "I love your style","your face looks like a foot",
-            "I absolutely love this app! It's amazing!",
-            "This is terrible. Worst experience ever.",
-            "It's okay, nothing special.",
-            "The weather is not nice today.",
-            "I'm so happy with the results!","I love your style","your face looks like a foot"
+        "I absolutely love this app! It's amazing!",
+        "This is terrible. Worst experience ever.",
+        "It's okay, nothing special.",
+        "The weather is not nice today.",
+        "I'm so happy with the results!",
+        "I love your style.",
+        "Your face looks like a foot."
     ]
     
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 20) {
-                    // Input Section
-                    inputSection
-                    
-                    // Sentiment Results Section
-                    if let sentiment = viewModel.sentiment {
-                        sentimentResultSection(sentiment)
+            ZStack {
+                LinearGradient(
+                    gradient: Gradient(colors: [.blue.opacity(0.1), .white]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+                
+                ScrollView {
+                    VStack(spacing: 24) {
+                        inputSection
+                        
+                        if let sentiment = viewModel.sentiment {
+                            sentimentResultSection(sentiment)
+                                .transition(.scale)
+                        }
+                        
+                        if let errorMessage = viewModel.errorMessage {
+                            errorSection(errorMessage)
+                        }
+                        
+                        sampleTextsSection
                     }
-                    
-                    // Error Message
-                    if let errorMessage = viewModel.errorMessage {
-                        errorSection(errorMessage)
-                    }
-                    
-                    // Sample Texts Section
-                    sampleTextsSection
-                    
-                    Spacer()
+                    .padding()
                 }
-                .padding()
             }
             .navigationTitle("Sentiment Analysis")
             .toolbar {
@@ -65,22 +65,24 @@ struct TextSentimentView: View {
         }
     }
     
-    // MARK: - View Components
+    // MARK: - Input Section
     
     private var inputSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Enter Text")
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Enter your text below 👇")
                 .font(.headline)
+                .foregroundColor(.primary)
             
             TextEditor(text: $inputText)
-                .frame(minHeight: 120)
-                .padding(8)
-                .background(Color.secondary.opacity(0.1))
-                .cornerRadius(8)
+                .padding()
+                .frame(minHeight: 130)
+                .background(.ultraThinMaterial)
+                .cornerRadius(16)
+                .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
                 .focused($isTextFieldFocused)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color.blue, lineWidth: isTextFieldFocused ? 2 : 0)
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.blue.opacity(isTextFieldFocused ? 0.8 : 0.2), lineWidth: 2)
                 )
             
             HStack {
@@ -104,103 +106,110 @@ struct TextSentimentView: View {
                 isTextFieldFocused = false
                 viewModel.analyzeText(inputText)
             } label: {
-                if viewModel.isBusy {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                } else {
-                    Text("Analyze Sentiment")
-                        .font(.headline)
+                HStack {
+                    if viewModel.isBusy {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                    } else {
+                        Image(systemName: "waveform.path.ecg")
+                        Text("Analyze Sentiment")
+                            .bold()
+                    }
                 }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(
+                    LinearGradient(colors: [Color.blue, Color.purple], startPoint: .leading, endPoint: .trailing)
+                )
+                .foregroundColor(.white)
+                .cornerRadius(14)
+                .shadow(color: Color.blue.opacity(0.3), radius: 5, x: 0, y: 3)
             }
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(inputText.isEmpty ? Color.gray : Color.blue)
-            .foregroundColor(.white)
-            .cornerRadius(10)
             .disabled(inputText.isEmpty || viewModel.isBusy)
         }
     }
     
+    // MARK: - Result Section
+    
     private func sentimentResultSection(_ sentiment: SentimentOutput) -> some View {
-        VStack(spacing: 16) {
-            // Emoji Display
+        VStack(spacing: 20) {
             Text(sentiment.emoji)
                 .font(.system(size: 80))
+                .shadow(radius: 2)
             
-            // Sentiment Label
             Text(sentiment.label.capitalized)
                 .font(.title)
                 .bold()
                 .foregroundColor(sentimentColor(for: sentiment.label))
             
-            // Confidence
             VStack(spacing: 8) {
                 Text("Confidence: \(sentiment.confidencePercent)")
-                    .font(.headline)
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
                 
                 ProgressView(value: sentiment.confidence)
                     .tint(sentimentColor(for: sentiment.label))
             }
             
-            // Sentiment Score (if available)
             if let score = sentiment.sentimentScore {
                 VStack(spacing: 4) {
                     Text("Sentiment Score")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    
                     Text(String(format: "%.2f", score))
                         .font(.title3)
                         .bold()
-                    
                     Text("(-1 = negative, +1 = positive)")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
-                .padding(.top, 8)
             }
         }
         .padding()
         .frame(maxWidth: .infinity)
-        .background(
-            sentimentColor(for: sentiment.label)
-                .opacity(0.1)
-        )
-        .cornerRadius(12)
+        .background(sentimentColor(for: sentiment.label).opacity(0.1))
+        .cornerRadius(16)
+        .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 2)
+        .animation(.easeInOut, value: sentiment.label)
     }
+    
+    // MARK: - Sample Section
     
     private var sampleTextsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Quick Samples")
+            Text("Try Sample Texts")
                 .font(.headline)
+                .padding(.horizontal, 4)
             
-            ForEach(sampleTexts, id: \.self) { text in
-                Button {
-                    inputText = text
-                    viewModel.analyzeText(text)
-                } label: {
-                    HStack {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                ForEach(sampleTexts, id: \.self) { text in
+                    Button {
+                        inputText = text
+                        viewModel.analyzeText(text)
+                    } label: {
                         Text(text)
                             .font(.subheadline)
                             .foregroundColor(.primary)
                             .multilineTextAlignment(.leading)
-                        
-                        Spacer()
-                        
-                        Image(systemName: "arrow.right.circle.fill")
-                            .foregroundColor(.blue)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .padding()
+                            .frame(height: 90) // keeps all cards same height
+                            .background(.ultraThinMaterial)
+                            .cornerRadius(12)
+                            .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                     }
-                    .padding()
-                    .background(Color.secondary.opacity(0.1))
-                    .cornerRadius(8)
                 }
             }
         }
     }
+
+
+    
+    // MARK: - Error Section
     
     private func errorSection(_ message: String) -> some View {
-        HStack {
+        HStack(alignment: .top) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundColor(.red)
             Text(message)
@@ -208,33 +217,26 @@ struct TextSentimentView: View {
                 .foregroundColor(.red)
         }
         .padding()
+        .frame(maxWidth: .infinity)
         .background(Color.red.opacity(0.1))
-        .cornerRadius(8)
+        .cornerRadius(10)
+        .shadow(color: .red.opacity(0.2), radius: 2, x: 0, y: 1)
     }
     
-    // MARK: - Helper Methods
+    // MARK: - Helper
     
     private func sentimentColor(for label: String) -> Color {
         switch label.lowercased() {
-        case "positive":
-            return .green
-        case "negative":
-            return .red
-        case "neutral":
-            return .orange
-        default:
-            return .gray
+        case "positive": return .green
+        case "negative": return .red
+        case "neutral": return .orange
+        default: return .gray
         }
     }
 }
 
 // MARK: - Preview
 
-#if DEBUG
-struct TextSentimentView_Previews: PreviewProvider {
-    static var previews: some View {
-        TextSentimentView()
-    }
+#Preview {
+    TextSentimentView()
 }
-#endif
-

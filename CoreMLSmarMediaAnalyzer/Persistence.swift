@@ -1,10 +1,9 @@
-//
-//  Persistence.swift
-//  CoreMLSmarMediaAnalyzer
-//
-//  Created by Sharapov on 10/29/25.
-//
 
+/*
+ This file sets up Core Data for your project — a built-in Apple framework that allows apps to store and manage local data (like history, logs, or user preferences) in a persistent database.
+ Even though your Core ML app mainly focuses on image and text analysis, this file provides the data storage foundation if you ever decide to save results later.
+ 
+ */
 import CoreData
 
 struct PersistenceController {

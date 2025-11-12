@@ -2,7 +2,7 @@
 //  CoreMLSmarMediaAnalyzerTests.swift
 //  CoreMLSmarMediaAnalyzerTests
 //
-//  Created by Sharapov on 10/29/25.
+//  Created by JIN on 10/29/25.
 //
 
 import XCTest
